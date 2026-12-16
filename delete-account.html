@@ -2,46 +2,69 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Delete Account — TrivAir</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete your account — TrivAir</title>
+  <meta name="description" content="How to delete your TrivAir account and data.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0A0E1A; color: #fff; min-height: 100vh; }
-    nav { display: flex; align-items: center; gap: 10px; padding: 20px 40px; }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; text-decoration: none; color: #fff; }
-    .logo-icon { width: 32px; height: 32px; background: #1A73E8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .container { max-width: 600px; margin: 40px auto; padding: 0 20px 80px; }
-    h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: #E53935; }
-    .subtitle { color: #8A9BB8; margin-bottom: 32px; font-size: 15px; }
-    .card { background: #131929; border: 1px solid #2A3550; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
-    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
-    .card p { color: #8A9BB8; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
-    .card ul { color: #8A9BB8; font-size: 14px; line-height: 1.8; padding-left: 20px; }
-    .btn-delete { display: block; width: 100%; padding: 16px; background: #E53935; color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; margin-top: 24px; }
-    .btn-delete:hover { background: #c62828; }
-    .btn-cancel { display: block; width: 100%; padding: 14px; background: #1E2940; color: #8A9BB8; border: none; border-radius: 14px; font-size: 15px; font-weight: 500; cursor: pointer; text-align: center; text-decoration: none; margin-top: 10px; }
-    footer { border-top: 1px solid #2A3550; padding: 24px 20px; text-align: center; color: #8A9BB8; font-size: 13px; }
-    footer a { color: #8A9BB8; text-decoration: none; margin: 0 10px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0A0E1A;
+      color: #fff;
+      line-height: 1.7;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: #1A73E8;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .date { color: #8A9BB8; font-size: 14px; margin-bottom: 40px; }
+    h2 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; color: #fff; }
+    p { color: #8A9BB8; margin-bottom: 14px; font-size: 15px; }
+    ul { color: #8A9BB8; padding-left: 20px; margin-bottom: 14px; font-size: 15px; }
+    ul li { margin-bottom: 6px; }
+    a { color: #1A73E8; }
+    footer {
+      border-top: 1px solid #2A3550;
+      padding: 24px 20px;
+      text-align: center;
+      color: #8A9BB8;
+      font-size: 13px;
+    }
+      .box { background: #121A2E; border: 1px solid #2A3550; border-radius: 12px; padding: 20px 24px; margin: 20px 0 28px; }
+    .box p { color: #fff; }
+    .btn { display: inline-block; background: #1A73E8; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 10px; margin: 6px 0 4px; }
+    hr { border: 0; border-top: 1px solid #2A3550; margin: 48px 0 8px; }
+    @media (max-width: 600px) { nav { padding: 16px; } }
   </style>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PH7NGPGWY6"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-PH7NGPGWY6');
-  </script>
-  <!-- TikTok Pixel Code Start -->
-  <script>
-  !function (w, d, t) {
-   w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
-  var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
-  ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
-   ttq.load('D8H5G6JC77UDLID682I0');
-   ttq.page();
-  }(window, document, 'ttq');
-  </script>
-  <!-- TikTok Pixel Code End -->
 </head>
 <body>
 
@@ -53,53 +76,58 @@
 </nav>
 
 <div class="container">
-  <h1>🗑️ Delete Account</h1>
-  <p class="subtitle">We're sorry to see you go. Please read the information below before proceeding.</p>
+  <h1>Delete your TrivAir account</h1>
+  <p class="date">TrivAir · aviation trivia game · last updated 13 December 2026</p>
 
-  <div class="card">
-    <h2>What will be deleted</h2>
-    <p>Deleting your account is permanent and cannot be undone. The following data will be permanently removed:</p>
-    <ul>
-      <li>Your profile (name, photo, email)</li>
-      <li>Your game history and match records</li>
-      <li>Your score and leaderboard ranking</li>
-      <li>Your friend connections</li>
-      <li>Any purchased items (jokers, premium)</li>
-    </ul>
+  <div class="box">
+    <p><strong>To delete your account and data, e-mail us from the address you use in TrivAir.</strong></p>
+    <a class="btn" href="mailto:hello@tulpara.com?subject=Delete%20my%20TrivAir%20account">E-mail hello@tulpara.com</a>
+    <p style="margin-top:12px;color:#8A9BB8;">Subject: “Delete my TrivAir account”. Tell us how you sign in (Google, Apple or e-mail) and, if you can, your in-game name. You do not need to open or reinstall the app.</p>
   </div>
 
-  <div class="card">
-    <h2>How to delete your account</h2>
-    <p>You can delete your account directly from the app:</p>
-    <ul>
-      <li>Open TrivAir</li>
-      <li>Go to your Profile tab</li>
-      <li>Scroll to the bottom</li>
-      <li>Tap "Hesabı Sil" (Delete Account)</li>
-      <li>Confirm deletion</li>
-    </ul>
-    <p style="margin-top: 12px;">Or you can send a deletion request to our support email below.</p>
-  </div>
+  <h2>What happens next</h2>
+  <ul>
+    <li>We may ask one question to confirm that the account is yours (for example, if you used Apple “Hide My Email”).</li>
+    <li>We delete the account within 30 days and reply when it is done.</li>
+    <li>Deletion is permanent: your score, jokers, match rights and Premium status cannot be restored.</li>
+    <li>If you bought anything, cancel any active subscription first in the App Store or Google Play settings. Deleting the account does not cancel store subscriptions or refund purchases.</li>
+  </ul>
 
-  <div class="card">
-    <h2>Request deletion by email</h2>
-    <p>Send an email to <a href="mailto:support@trivair.app" style="color: #1A73E8;">support@trivair.app</a> with:</p>
-    <ul>
-      <li>Subject: "Account Deletion Request"</li>
-      <li>Your registered email address</li>
-      <li>Your username (if known)</li>
-    </ul>
-    <p style="margin-top: 12px;">We will process your request within 30 days.</p>
-  </div>
+  <h2>What we delete</h2>
+  <ul>
+    <li>Your sign-in account (Firebase Authentication) and e-mail address</li>
+    <li>Your profile: name, photo, language, friends list, notification token and settings</li>
+    <li>Your leaderboard entry, total score, jokers and match rights</li>
+    <li>Friend requests you sent or received, and you are removed from other players’ friend lists</li>
+    <li>Open and unfinished matches</li>
+  </ul>
 
-  <a href="mailto:support@trivair.app?subject=Account%20Deletion%20Request&body=Please%20delete%20my%20TrivAir%20account.%0A%0AEmail%3A%20%0AUsername%3A%20" class="btn-delete">
-    📧 Send Deletion Request via Email
-  </a>
-  <a href="index.html" class="btn-cancel">← Back to TrivAir</a>
+  <h2>What we keep</h2>
+  <ul>
+    <li><strong>Finished matches:</strong> your opponent can still see the result, but your name, photo and account ID are removed and replaced with “deleted user”.</li>
+    <li><strong>Question reports</strong> you sent stay so we can fix questions, without your account ID.</li>
+    <li><strong>Purchase records</strong> (product, date, store transaction ID) are kept as long as tax and accounting law requires. Apple, Google and our purchase processor keep their own records under their own policies.</li>
+  </ul>
+  <p>To delete only some data (for example your photo or name) instead of the whole account, e-mail us and say what you want removed. See also our <a href="privacy.html#retention">Privacy Policy</a>.</p>
+
+  <hr>
+
+  <h1 lang="tr">TrivAir hesabını silme</h1>
+  <div class="box" lang="tr">
+    <p><strong>Hesabını ve verilerini silmek için TrivAir’de kullandığın e-posta adresinden bize yaz.</strong></p>
+    <a class="btn" href="mailto:hello@tulpara.com?subject=TrivAir%20hesab%C4%B1m%C4%B1%20sil">hello@tulpara.com adresine yaz</a>
+    <p style="margin-top:12px;color:#8A9BB8;">Konu: “TrivAir hesabımı sil”. Nasıl giriş yaptığını (Google, Apple veya e-posta) ve biliyorsan oyundaki adını yaz. Uygulamayı açman veya yeniden yüklemen gerekmez.</p>
+  </div>
+  <ul lang="tr">
+    <li>Hesap 30 gün içinde silinir ve sana haber verilir. Silme kalıcıdır.</li>
+    <li>Silinenler: giriş hesabı ve e-posta, profil (ad, fotoğraf, dil, arkadaş listesi, bildirim jetonu), liderlik kaydı, puan, joker ve maç hakları, arkadaşlık istekleri, açık ve bitmemiş maçlar.</li>
+    <li>Kalanlar: bitmiş maçlarda sonuç rakibin için durur ama adın, fotoğrafın ve hesap kimliğin silinip “silinmiş kullanıcı” yazılır; gönderdiğin soru bildirimleri hesap kimliği olmadan durur; satın alma kayıtları vergi ve muhasebe mevzuatının gerektirdiği süre kadar saklanır.</li>
+    <li>Abonelik varsa önce App Store veya Google Play ayarlarından iptal et; hesap silmek aboneliği iptal etmez.</li>
+  </ul>
 </div>
 
 <footer>
-  © 2026 TrivAir · <a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a>
+  © 2026 TrivAir. All rights reserved. · <a href="index.html">Home</a> · <a href="privacy.html">Privacy</a>
 </footer>
 
 </body>
