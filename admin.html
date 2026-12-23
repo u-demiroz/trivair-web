@@ -174,6 +174,8 @@
     <!-- Reports -->
     <div id="tab-reports" style="display:none">
       <div id="reports-table"><div class="loading">Loading...</div></div>
+      <h3 style="margin:24px 0 8px">Profile reports</h3>
+      <div id="user-reports-table"><div class="loading">Loading...</div></div>
     </div>
 
     <!-- Matches -->
@@ -267,7 +269,7 @@ function showTab(tab) {
   });
   if (tab === 'users' && allUsers.length === 0) loadUsers();
   if (tab === 'questions' && allQuestions.length === 0) loadQuestions();
-  if (tab === 'reports') loadReports();
+  if (tab === 'reports') { loadReports(); loadUserReports(); }
   if (tab === 'matches') loadMatches();
 }
 
@@ -425,6 +427,74 @@ async function deleteReportedQuestion(reportId, questionId) {
 async function dismissReport(reportId) {
   await db.collection('question_reports').doc(reportId).update({ status: 'dismissed' });
   loadReports();
+}
+
+// Profile reports (user_reports): written by the app's "Report profile" button
+// with ids and a reason key only. Moderation = reset the display name to
+// "Pilot" and/or clear the photo on users/{uid} and leaderboard/{uid}.
+// The avatar file itself stays in Storage (avatars/{uid}/photo.jpg) until the
+// player uploads a new one or deletes the account; delete it from the
+// Firebase Console -> Storage if the image itself must go.
+const USER_REPORT_REASONS = {
+  offensive_name: 'Offensive name', offensive_photo: 'Offensive photo',
+  cheating: 'Cheating', other: 'Other',
+};
+
+async function loadUserReports() {
+  const box = document.getElementById('user-reports-table');
+  box.innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const snap = await db.collection('user_reports').where('status', '==', 'pending').limit(50).get();
+    if (snap.empty) { box.innerHTML = '<div class="loading">No pending profile reports</div>'; return; }
+    const ids = [...new Set(snap.docs.map(d => d.data().reportedUserId).filter(Boolean))];
+    const users = {};
+    await Promise.all(ids.map(async (uid) => {
+      const u = await db.collection('users').doc(uid).get();
+      users[uid] = u.exists ? u.data() : null;
+    }));
+    let html = '<table><tr><th>Reason</th><th>Reported player</th><th>Photo</th><th>Actions</th></tr>';
+    snap.docs.forEach(d => {
+      const r = d.data();
+      const u = users[r.reportedUserId];
+      const photo = u && typeof u.photoUrl === 'string' && u.photoUrl.startsWith('https://')
+        ? `<a href="${esc(u.photoUrl)}" target="_blank" rel="noopener">open</a>` : '-';
+      html += `<tr>
+        <td>${esc(USER_REPORT_REASONS[r.reason] || r.reason || '-')}</td>
+        <td>${esc(u ? (u.displayName || '-') : '(deleted)')}<br><span style="font-size:11px;color:#888">${esc(r.reportedUserId)}</span></td>
+        <td>${photo}</td>
+        <td class="actions">
+          <button class="btn btn-danger" data-id="${esc(d.id)}" data-uid="${esc(r.reportedUserId)}" onclick="moderateProfile(this.dataset.id, this.dataset.uid, 'name')">Reset name</button>
+          <button class="btn btn-danger" data-id="${esc(d.id)}" data-uid="${esc(r.reportedUserId)}" onclick="moderateProfile(this.dataset.id, this.dataset.uid, 'photo')">Remove photo</button>
+          <button class="btn btn-secondary" data-id="${esc(d.id)}" onclick="dismissUserReport(this.dataset.id)">Dismiss</button>
+        </td>
+      </tr>`;
+    });
+    html += '</table>';
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = '<div class="loading">Error: ' + esc(e.message) + '</div>';
+  }
+}
+
+async function moderateProfile(reportId, uid, what) {
+  const label = what === 'name' ? 'reset this display name to "Pilot"' : 'remove this profile photo';
+  if (!uid || !confirm('Really ' + label + '?')) return;
+  const patch = what === 'name' ? { displayName: 'Pilot' } : { photoUrl: null };
+  const batch = db.batch();
+  const userRef = db.collection('users').doc(uid);
+  if ((await userRef.get()).exists) batch.update(userRef, patch);
+  const lbRef = db.collection('leaderboard').doc(uid);
+  if ((await lbRef.get()).exists) batch.update(lbRef, patch);
+  batch.update(db.collection('user_reports').doc(reportId), {
+    status: 'resolved', action: what, resolvedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  await batch.commit();
+  loadUserReports();
+}
+
+async function dismissUserReport(reportId) {
+  await db.collection('user_reports').doc(reportId).update({ status: 'dismissed' });
+  loadUserReports();
 }
 
 async function loadMatches() {
