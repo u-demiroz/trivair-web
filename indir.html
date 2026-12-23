@@ -4,13 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TrivAir — İndir</title>
+  <meta name="description" content="TrivAir: aviation trivia duels and a Daily Aviation Challenge. Free on iOS and Android.">
+  <meta property="og:title" content="TrivAir: Aviation Trivia">
+  <meta property="og:description" content="5 aviation questions a day, the same for everyone. Can you beat my score?">
+  <meta property="og:image" content="https://trivair.app/apple-touch-icon.png">
+  <meta property="og:url" content="https://trivair.app/indir.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <script>
     (function () {
       var ua = navigator.userAgent || navigator.vendor || window.opera;
+      // Forward utm_* tags (e.g. from the in-app Daily Challenge share) to Google Play as
+      // the install referrer, so Play Console can attribute them (tracked channels, UTM).
+      var utm = (window.location.search || "").replace(/^\?/, "").split("&").filter(function (p) {
+        return /^utm_[a-z]+=[A-Za-z0-9_.-]{1,64}$/.test(p);
+      }).join("&");
+      var playRef = utm ? "&referrer=" + encodeURIComponent(utm) : "";
       if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
         window.location.replace("https://apps.apple.com/us/app/triviair/id6761112939");
       } else if (/android/i.test(ua)) {
-        window.location.replace("https://play.google.com/store/apps/details?id=com.trivair.app");
+        window.location.replace("https://play.google.com/store/apps/details?id=com.trivair.app" + playRef);
       } else {
         window.location.replace("/");
       }
