@@ -437,6 +437,9 @@ async function loadReports() {
           qHtml += `<div style="margin-bottom:6px"><span style="font-size:10px;color:#0a84ff;font-weight:700">${lang.toUpperCase()}</span> `
             + `<span style="font-size:12px">${esc(t.question)}</span><br><span style="font-size:11px;color:#aaa">${optsHtml}</span></div>`;
         });
+        if (typeof q.answer === 'number' && q.answer !== q.correctAnswerIndex) {
+          qHtml += `<div style="font-size:11px;color:#ff453a;font-weight:700">⚠ answer=${esc(q.answer)} but correctAnswerIndex=${esc(q.correctAnswerIndex)} (the game uses correctAnswerIndex)</div>`;
+        }
         qHtml += `<div style="font-size:10px;color:#666">${esc(q.category || '-')} · ${esc(data.questionId)}</div>`;
       } else if (data.questionId) {
         qHtml += `<div style="font-size:10px;color:#666">${esc(data.questionId)}</div>`;
