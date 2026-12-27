@@ -396,23 +396,61 @@ async function deleteQuestion(id) {
 }
 
 async function loadReports() {
-  document.getElementById('reports-table').innerHTML = '<div class="loading">Loading...</div>';
-  const snap = await db.collection('question_reports').where('status', '==', 'pending').limit(50).get();
-  if (snap.empty) { document.getElementById('reports-table').innerHTML = '<div class="loading">No pending reports 🎉</div>'; return; }
-  let html = '<table><tr><th>Reason</th><th>Question ID</th><th>Actions</th></tr>';
-  snap.docs.forEach(d => {
-    const data = d.data();
-    html += `<tr>
-      <td class="report-text">${esc(data.reason || '-')}</td>
-      <td style="font-size:11px;color:#888">${esc(data.questionId || '-')}</td>
-      <td class="actions">
-        <button class="btn btn-danger" data-id="${esc(d.id)}" data-qid="${esc(data.questionId || '')}" onclick="deleteReportedQuestion(this.dataset.id, this.dataset.qid)">Delete Q</button>
-        <button class="btn btn-secondary" data-id="${esc(d.id)}" onclick="dismissReport(this.dataset.id)">Dismiss</button>
-      </td>
-    </tr>`;
-  });
-  html += '</table>';
-  document.getElementById('reports-table').innerHTML = html;
+  const box = document.getElementById('reports-table');
+  box.innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const snap = await db.collection('question_reports').where('status', '==', 'pending').limit(50).get();
+    if (snap.empty) { box.innerHTML = '<div class="loading">No pending reports 🎉</div>'; return; }
+
+    // Load each reported question once, so the table shows its text in every
+    // language with the correct answer (restores the May 2026 panel feature
+    // that the December rewrite dropped).
+    const qids = [...new Set(snap.docs.map(d => d.data().questionId).filter(Boolean))];
+    const questions = {};
+    await Promise.all(qids.map(async (qid) => {
+      try { const qd = await db.collection('questions').doc(qid).get(); if (qd.exists) questions[qid] = qd.data(); } catch (e) { /* deleted or unreadable */ }
+    }));
+
+    let html = '<table><tr><th>Reason</th><th>Question (all languages, ✓ = correct answer)</th><th>Reporter</th><th>Date</th><th>Actions</th></tr>';
+    snap.docs.forEach(d => {
+      const data = d.data();
+      const q = questions[data.questionId];
+      let qHtml = '<span style="color:#888;font-size:11px">Question not found</span>';
+      if (q) {
+        qHtml = '';
+        if (q.imageUrl) qHtml += `<img src="${esc(q.imageUrl)}" style="height:36px;border-radius:4px;margin-bottom:4px;display:block">`;
+        ['tr', 'en', 'ru', 'es'].forEach(lang => {
+          const t = q.translations && q.translations[lang];
+          if (!t || !t.question) { qHtml += `<div style="font-size:11px;color:#ff9f0a">${lang.toUpperCase()}: missing</div>`; return; }
+          const opts = Array.isArray(t.options) ? t.options : [];
+          const optsHtml = opts.map((o, i) => i === q.correctAnswerIndex
+            ? `<b style="color:#34c759">✓ ${esc(o)}</b>` : esc(o)).join(' · ');
+          qHtml += `<div style="margin-bottom:6px"><span style="font-size:10px;color:#0a84ff;font-weight:700">${lang.toUpperCase()}</span> `
+            + `<span style="font-size:12px">${esc(t.question)}</span><br><span style="font-size:11px;color:#aaa">${optsHtml}</span></div>`;
+        });
+        qHtml += `<div style="font-size:10px;color:#666">${esc(q.category || '-')} · ${esc(data.questionId)}</div>`;
+      } else if (data.questionId) {
+        qHtml += `<div style="font-size:10px;color:#666">${esc(data.questionId)}</div>`;
+      }
+      const lang = data.languageCode || data.language || '-';
+      const when = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toLocaleString('tr-TR') : '-';
+      html += `<tr>
+        <td class="report-text">${esc(data.reason || '-')}${data.details ? `<br><span style="font-size:11px;color:#aaa">${esc(data.details)}</span>` : ''}</td>
+        <td style="max-width:460px">${qHtml}</td>
+        <td style="font-size:12px">🌐 ${esc(lang)}</td>
+        <td style="font-size:11px;color:#888;white-space:nowrap">${esc(when)}</td>
+        <td class="actions">
+          <button class="btn btn-danger" data-id="${esc(d.id)}" data-qid="${esc(data.questionId || '')}" onclick="deleteReportedQuestion(this.dataset.id, this.dataset.qid)">Delete Q</button>
+          <button class="btn btn-secondary" data-id="${esc(d.id)}" onclick="dismissReport(this.dataset.id)">Dismiss</button>
+        </td>
+      </tr>`;
+    });
+    html += '</table>';
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="loading">Error: ${esc(e.message)}</div>`;
+    console.error(e);
+  }
 }
 
 async function deleteReportedQuestion(reportId, questionId) {
