@@ -422,7 +422,7 @@ async function loadReports() {
         // Older questions keep text and options at the top level instead of
         // under `translations`; show those first so nothing looks "missing".
         const langs = [];
-        if (q.question || Array.isArray(q.options)) langs.push(['main', { question: q.question || '(no text field)', options: q.options }]);
+        if (q.question || Array.isArray(q.options)) langs.push(['main', { question: typeof q.question === 'string' ? q.question : (q.question ? JSON.stringify(q.question) : '(no text field)'), options: q.options }]);
         ['tr', 'en', 'ru', 'es'].forEach(lang => {
           const t = q.translations && q.translations[lang];
           if (t && t.question) langs.push([lang, t]);
