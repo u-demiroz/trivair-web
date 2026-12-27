@@ -419,9 +419,18 @@ async function loadReports() {
       if (q) {
         qHtml = '';
         if (q.imageUrl) qHtml += `<img src="${esc(q.imageUrl)}" style="height:36px;border-radius:4px;margin-bottom:4px;display:block">`;
+        // Older questions keep text and options at the top level instead of
+        // under `translations`; show those first so nothing looks "missing".
+        const langs = [];
+        if (q.question || Array.isArray(q.options)) langs.push(['main', { question: q.question || '(no text field)', options: q.options }]);
         ['tr', 'en', 'ru', 'es'].forEach(lang => {
           const t = q.translations && q.translations[lang];
-          if (!t || !t.question) { qHtml += `<div style="font-size:11px;color:#ff9f0a">${lang.toUpperCase()}: missing</div>`; return; }
+          if (t && t.question) langs.push([lang, t]);
+          else if (q.translations) langs.push([lang, null]);
+        });
+        if (langs.length === 0) qHtml += '<div style="font-size:11px;color:#ff9f0a">no question text</div>';
+        langs.forEach(([lang, t]) => {
+          if (!t) { qHtml += `<div style="font-size:11px;color:#ff9f0a">${lang.toUpperCase()}: missing</div>`; return; }
           const opts = Array.isArray(t.options) ? t.options : [];
           const optsHtml = opts.map((o, i) => i === q.correctAnswerIndex
             ? `<b style="color:#34c759">✓ ${esc(o)}</b>` : esc(o)).join(' · ');
