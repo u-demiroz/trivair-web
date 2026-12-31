@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Static link check for the GitHub Pages site: every local href/src in the
-// root and blog HTML files must point to a file in the repo, and every
-// sitemap <loc> must exist. No dependencies.
+// root and blog HTML files must point to a file in the repo, every sitemap
+// <loc> must exist, and every indexable page must be in the sitemap.
+// Pages with a robots "noindex" tag are skipped. No dependencies.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +24,11 @@ function resolveLocal(fromFile, ref) {
   return target;
 }
 
+// Indexable by tag but deliberately left out of the sitemap.
+const NOT_IN_SITEMAP = {
+  'indir.html': 'QR/share redirect to the stores, not a landing page',
+};
+
 const errors = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -36,9 +42,18 @@ for (const file of htmlFiles) {
 }
 
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const listed = new Set();
 for (const m of sitemap.matchAll(/<loc>https:\/\/trivair\.app(\/[^<]*)<\/loc>/g)) {
   const target = resolveLocal('index.html', m[1]);
+  if (target) listed.add(path.relative(root, target));
   if (target && !fs.existsSync(target)) errors.push(`sitemap.xml: missing page "${m[1]}"`);
+}
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const noindex = /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(html);
+  if (!noindex && !(file in NOT_IN_SITEMAP) && !listed.has(file)) {
+    errors.push(`sitemap.xml: page "${file}" is not listed (add it, or mark the page noindex)`);
+  }
 }
 
 if (errors.length) {
